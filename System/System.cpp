@@ -988,48 +988,43 @@ void System::loadGiftCards(const MyString& filename) {
 
     char line[256];
     while (file.getline(line, 256)) {
-        std::stringstream ss(line);
-        char token[64];
+        MyString lineStr(line);
+        MyVector<MyString> parts = lineStr.split(':');
 
-        // type
-        ss.getline(token, 64, ':');
-        MyString type(token);
+        if (parts.size() < 3) continue;
 
-        // code
-        ss.getline(token, 64, ':');
-        MyString code(token);
+        MyString type = parts[0];
+        MyString code = parts[1];
 
         if (type == "SingleCategory") {
-            ss.getline(token, 64, ':');
-            MyString categoryName(token);
+            if (parts.size() != 4) continue;
 
-            ss.getline(token, 64, ':');
-            int percent = atoi(token);
+            MyString categoryName = parts[2];
+            int percent = parts[3].toInt();
 
             Category cat = getCategoryByName(categoryName);
             giftCards.push_back(new SingleCategory(code, cat, percent));
         }
 
         else if (type == "MultipleCategory") {
-            ss.getline(token, 64, ':');
-            int count = atoi(token);
+            if (parts.size() < 5) continue;
+
+            int count = parts[2].toInt();
+            if (parts.size() != 3 + count + 1) continue;
 
             MyVector<Category> categories;
             for (int i = 0; i < count; ++i) {
-                ss.getline(token, 64, ':');
-                categories.push_back(getCategoryByName(token));
+                categories.push_back(getCategoryByName(parts[3 + i]));
             }
 
-            ss.getline(token, 64, ':');
-            int percent = atoi(token);
-
+            int percent = parts[3 + count].toInt();
             giftCards.push_back(new MultipleCategory(code, categories, percent));
         }
 
         else if (type == "AllProducts") {
-            ss.getline(token, 64, ':');
-            int percent = atoi(token);
+            if (parts.size() != 3) continue;
 
+            int percent = parts[2].toInt();
             giftCards.push_back(new AllProducts(code, percent));
         }
 
@@ -1041,7 +1036,6 @@ void System::loadGiftCards(const MyString& filename) {
     file.close();
     std::cout << "Gift cards loaded from " << filename << std::endl;
 }
-
 
 void System::listPendingCashiers() const {
     if (pendingCashiers.isEmpty()) {
