@@ -15,7 +15,7 @@ System::System(): users(SYSTEM_CONSTANTS::INITIAL_CAPACITY),
     //loadCategories();
     //listCategories();
     // load pending cashiers
-    loadPendingCashiers();
+    //loadPendingCashiers();
 
     //loadCategories();   
     //loadProducts();
@@ -512,60 +512,6 @@ void System::saveUsers() {
     file.close();
 }
 
-
-/*
-void System::loadUsers() {
-    std::ifstream file("users.txt");
-
-    if (!file.is_open()) {
-        cout << "Error: Could not open users file for loading." << endl;
-        return;
-    }
-
-    char line[256];
-
-    int size = 0;
-    file >> size;
-    file.ignore(); 
-
-    users.resize(size);
-
-
-    while (file.getline(line, 256)) {
-        if (strcmp(line, "null") == 0) {
-            users.push_back(nullptr);
-            continue;
-        }
-
-        std::stringstream ss(line); 
-
-        int id, age;
-        char role[16], first[32], last[32], phone[32], password[64];
-
-        ss >> id >> role >> first >> last >> phone >> age >> password;
-
-        MyString mRole(role), mFirst(first), mLast(last), mPhone(phone), mPass(password);
-
-        User* user = nullptr;
-        if (mRole == "Manager") {
-            user = new Manager(mFirst, mLast, mPhone, age, mPass);
-        } 
-        else if (mRole == "Cashier") {
-            user = new Cashier(mFirst, mLast, mPhone, age, mPass);
-        }
-
-        if (user != nullptr) {
-            user->setId(id); 
-            users.push_back(user);
-        } else {
-            users.push_back(nullptr);
-        }
-    }
-
-    file.close();
-}
-*/
-
 void System::loadUsers() {
     std::ifstream file("users.txt");
 
@@ -643,31 +589,33 @@ void System::saveCategories() {
     }
     file.close();
 }
-
 void System::loadCategories() {
     std::ifstream file("categories.txt");
     if (!file.is_open()) return;
 
     int size;
     file >> size;
-    file.ignore();
+    file.ignore(); // игнорира новия ред след броя
 
     char line[256];
+
     for (int i = 0; i < size; ++i) {
         if (!file.getline(line, 256)) break;
 
-        char* separator = strchr(line, '|');
-        if (!separator) continue;
+        MyString lineStr(line);
+        MyVector<MyString> parts = lineStr.split('|');
 
-        *separator = '\0';
-        char* name = line;
-        char* description = separator + 1;
+        if (parts.size() != 2) continue;
 
-        categories.push_back(Category(MyString(name), MyString(description)));
+        MyString name = parts[0];
+        MyString description = parts[1];
+
+        categories.push_back(Category(name, description));
     }
 
     file.close();
 }
+
 
 void System::listCategories() const {
     for (int i = 0; i < categories.size(); ++i) {
@@ -707,7 +655,6 @@ void System::saveProducts() {
 
     file.close();
 }
-
 void System::loadProducts(const MyString& filename) {
     std::ifstream file(filename.c_str());
     if (!file.is_open()) {
@@ -717,26 +664,15 @@ void System::loadProducts(const MyString& filename) {
 
     char line[256];
     while (file.getline(line, 256)) {
-        std::stringstream ss(line);
-        char token[64];
-        ss.getline(token, 64, ':');
-        MyString type(token);
+        MyString lineStr(line);
+        MyVector<MyString> parts = lineStr.split(':');
 
-        if (type == "NEW") {
-            ss.getline(token, 64, ':');
-            MyString productType(token);
-
-            ss.getline(token, 64, ':');
-            MyString name(token);
-
-            ss.getline(token, 64, ':');
-            MyString categoryName(token);
-
-            ss.getline(token, 64, ':');
-            double price = atof(token);
-
-            ss.getline(token, 64, ':');
-            double quantity = atof(token);
+        if (parts[0] == "NEW" && parts.size() == 6) {
+            MyString productType = parts[1];
+            MyString name = parts[2];
+            MyString categoryName = parts[3];
+            double price = parts[4].toDouble();
+            double quantity = parts[5].toDouble();
 
             Category cat = getCategoryByName(categoryName);
 
@@ -748,14 +684,10 @@ void System::loadProducts(const MyString& filename) {
                 std::cout << "Unknown product type: " << productType << std::endl;
             }
         }
-        else {
-            // format: Unit:<id>:<quantity>
-            MyString productType = type;
-            ss.getline(token, 64, ':');
-            int id = atoi(token);
-
-            ss.getline(token, 64, ':');
-            double qty = atof(token);
+        else if (parts.size() == 3) {
+            MyString productType = parts[0];
+            int id = parts[1].toInt();
+            double qty = parts[2].toDouble();
 
             if (id < 1 || id > products.size() || !products[id - 1]) {
                 std::cout << "Invalid product ID in stock file: " << id << std::endl;
@@ -776,16 +708,6 @@ void System::loadProducts(const MyString& filename) {
     std::cout << "Products loaded successfully from " << filename << std::endl;
 }
 
-
-Category System::getCategoryByName(const MyString& name) const {
-    for (int i = 0; i < categories.size(); ++i) {
-        if (categories[i].getName() == name) {
-            return categories[i];
-        }
-    }
-
-    return Category(name, "Unknown category");
-}
 
 
 void System::warnCashier(int cashierId, const MyString& criticalityStr, const MyString& description) {
@@ -1046,6 +968,16 @@ void System::listGiftCards() const {
     }
 }
 
+
+Category System::getCategoryByName(const MyString& name) const {
+    for (int i = 0; i < categories.size(); ++i) {
+        if (categories[i].getName() == name) {
+            return categories[i];
+        }
+    }
+
+    return Category(name, "Unknown category");
+}
 
 void System::loadGiftCards(const MyString& filename) {
     std::ifstream file(filename.c_str());

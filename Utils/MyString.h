@@ -32,7 +32,7 @@ public:
     friend std::istream& getline(std::istream& is, MyString& str);
     
 
-
+    double toDouble() const;
     int toInt() const;
     MyVector<MyString> split(char delimiter) const;
 

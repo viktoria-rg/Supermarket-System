@@ -1,7 +1,5 @@
 #pragma once
 
-
-// TODO - in the cpp or .h 
 #include "../Utils/MyVector.hpp"
 #include "../User/User.h"
 #include "../User/Manager.h"
@@ -128,7 +126,7 @@ public:
     void loadUsers();
     void loadProducts();
     void loadCategories();
-    void loadFeed();
+    void loadFeed();    //TODO
 
 private:
     int nextUserId = 1;

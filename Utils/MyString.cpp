@@ -324,3 +324,38 @@ std::istream& getline(std::istream& in, MyString& str) {
     str = MyString(buffer);   
     return in;
 }
+
+
+double MyString::toDouble() const {
+    double result = 0.0;
+    double fraction = 0.0;
+    int sign = 1;
+    bool afterDecimal = false;
+    double divisor = 10.0;
+
+    int i = 0;
+    while (_data[i] == ' ' || _data[i] == '\t') ++i;
+
+    if (_data[i] == '-') { sign = -1; ++i; }
+    else if (_data[i] == '+') { ++i; }
+
+    for (; _data[i] != '\0'; ++i) {
+        if (_data[i] == '.') {
+            afterDecimal = true;
+            continue;
+        }
+
+        if (_data[i] < '0' || _data[i] > '9') break;
+
+        int digit = _data[i] - '0';
+
+        if (!afterDecimal) {
+            result = result * 10 + digit;
+        } else {
+            fraction += digit / divisor;
+            divisor *= 10;
+        }
+    }
+
+    return sign * (result + fraction);
+}
