@@ -12,6 +12,9 @@ public:
     int getQuantity() const;
     
     // modifiers
-    void addQuantity(int amount);
-    bool removeQuantity(int amount);
+    void addAmount(double amount) override;
+    bool removeAmount(double amount) override;
+
+    double getAvailable() const override;
+
 }; 

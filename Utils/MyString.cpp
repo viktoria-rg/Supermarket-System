@@ -96,9 +96,9 @@ const char& MyString::operator[](size_t index) const
     return _data[index]; // no security check!!
 }
 
-std::ostream& operator<<(std::ostream& os, const MyString& obj) 
-{
-    return os << obj._data;
+std::ostream& operator<<(std::ostream& os, const MyString& str) {
+    os << str.c_str();
+    return os;
 }
 
 std::istream& operator>>(std::istream& is, MyString& ref)
@@ -150,6 +150,14 @@ bool operator==(const MyString& lhs, const MyString& rhs)
     return std::strcmp(lhs.c_str(), rhs.c_str()) == 0;
 }
 
+bool operator==(const MyString& lhs, const char* rhs){
+    return std::strcmp(lhs.c_str(), rhs) == 0;
+}
+bool operator==(const char* lhs, const MyString& rhs) {
+    return std::strcmp(lhs, rhs.c_str()) == 0;
+}
+
+
 bool operator!=(const MyString& lhs, const MyString& rhs) 
 {
     return std::strcmp(lhs.c_str(), rhs.c_str()) != 0;
@@ -179,25 +187,35 @@ bool operator>=(const MyString& lhs, const MyString& rhs)
 void MyString::intToCStr(int value, char* buffer) {
     int i = 0;
     bool isNegative = false;
+
+    // if the value is 0, return 0
     if (value == 0) {
         buffer[i++] = '0';
         buffer[i] = '\0';
         return;
     }
+
+    // check for negative
     if (value < 0) {
         isNegative = true;
         value = -value;
     }
+    
+    // convert the value to a string
     char temp[20];
     int j = 0;
+    
     while (value > 0) {
         temp[j++] = (value % 10) + '0';
         value /= 10;
     }
+
+    // add the negative sign if the value is negative
     if (isNegative) {
         temp[j++] = '-';
     }
-    // Reverse temp into buffer
+    
+    // reverse temp into buffer
     for (int k = 0; k < j; ++k) {
         buffer[k] = temp[j - k - 1];
     }
@@ -213,4 +231,96 @@ MyString::MyString(int value) {
     _allocatedDataSize = _size + 1;
     _data = new char[_allocatedDataSize];
     strcpy(_data, buffer);
+}
+
+int MyString::toInt() const {
+    int result = 0;
+    int sign = 1;
+    int i = 0;
+
+    // skip empty symbols (if there are)
+    while (_data[i] == ' ' || _data[i] == '\t') {
+        ++i;
+    }
+
+    // check for sign
+    if (_data[i] == '-') {
+        sign = -1;
+        ++i;
+    } else if (_data[i] == '+') {
+        ++i;
+    }
+
+    // go through each character and convert it to a digit
+    while (_data[i] >= '0' && _data[i] <= '9') {
+        result = result * 10 + (_data[i] - '0');
+        ++i;
+    }
+
+    return result * sign;
+}
+
+
+MyString::MyString(double value) {
+    char buffer[32]; 
+    int intPart = (int)value;
+    intToCStr(intPart, buffer);
+
+    // add the decimal part
+    int len = strlen(buffer);
+    buffer[len] = '.';
+
+    // add the decimal part - 2 digits after the decimal point
+    double fraction = value - intPart;
+    for (int i = 1; i <= 2; ++i) { 
+        fraction *= 10;
+        int digit = (int)fraction;
+        buffer[len + i] = '0' + digit;
+        fraction -= digit;
+    }
+    buffer[len + 3] = '\0';
+
+    // set the size and allocated data size
+    _size = strlen(buffer);
+    _allocatedDataSize = _size + 1;
+    _data = new char[_allocatedDataSize];
+    strcpy(_data, buffer);
+}
+
+
+MyVector<MyString> MyString::split(char delimiter) const {
+    MyVector<MyString> result;
+    const char* str = c_str();
+    MyString current;
+
+    for (int i = 0; str[i] != '\0'; ++i) {
+        if (str[i] == delimiter) {
+            if (current.getSize() > 0) result.push_back(current);
+            current = MyString();
+        } else {
+            current += str[i];
+        }
+    }
+    if (current.getSize() > 0) result.push_back(current);
+    return result;
+}
+
+
+MyString& MyString::operator+=(char c) {
+    if (_size + 2 > _allocatedDataSize) {
+        resize(dataToAllocByStringLen(_size + 1));
+    }
+
+    _data[_size] = c;
+    _size++;
+    _data[_size] = '\0';
+
+    return *this;
+}
+
+std::istream& getline(std::istream& in, MyString& str) {
+    char buffer[1024];
+    in.getline(buffer, 1024);  
+    str = MyString(buffer);   
+    return in;
 }

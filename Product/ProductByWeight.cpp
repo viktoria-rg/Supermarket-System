@@ -18,11 +18,11 @@ double ProductByWeight::getKilograms() const {
     return kilograms; 
 }
 
-void ProductByWeight::addKilograms(double amount) { 
+void ProductByWeight::addAmount(double amount) { 
     kilograms += amount; 
 }
 
-bool ProductByWeight::removeKilograms(double amount) {
+bool ProductByWeight::removeAmount(double amount) {
     if (amount > kilograms) {
         return false;
     }
@@ -30,3 +30,8 @@ bool ProductByWeight::removeKilograms(double amount) {
     kilograms -= amount;
     return true;
 } 
+
+double ProductByWeight::getAvailable() const { 
+    return kilograms; 
+}
+

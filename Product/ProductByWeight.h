@@ -12,7 +12,9 @@ public:
     double getKilograms() const;
     
     //modifiers
-    void addKilograms(double amount);
-    bool removeKilograms(double amount);
+    void addAmount(double amount) override;
+    bool removeAmount(double amount) override;
+
+    double getAvailable() const override;
 
 }; 

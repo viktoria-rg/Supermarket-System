@@ -1,0 +1,6 @@
+SingleCategory:GFT100:drinks:20
+SingleCategory:GFT101:bakery:25
+MultipleCategory:GFT200:2:drinks:sweets:15
+MultipleCategory:GFT201:3:bakery:sweets:fruits:30
+AllProducts:GFT300:10
+AllProducts:GFT301:5

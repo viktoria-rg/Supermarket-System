@@ -1,5 +1,6 @@
 #pragma once
 #include <iostream>
+#include "MyVector.hpp"
 
 class MyString 
 {
@@ -12,6 +13,7 @@ public:
     ~MyString();
 
     MyString(int value);
+    MyString(double value);
 
     size_t getCapacity() const;
     size_t getSize() const;
@@ -19,6 +21,7 @@ public:
     const char* c_str() const;
 
     MyString& operator+=(const MyString& other);
+    MyString& operator+=(char c);
 
     char& operator[](size_t index);
     const char& operator[](size_t index) const;
@@ -26,6 +29,12 @@ public:
     friend std::ostream& operator<<(std::ostream& os, const MyString& obj);
     friend std::istream& operator>>(std::istream& is, MyString& ref);
     friend MyString operator+(const MyString& lhs, const MyString& rhs);
+    friend std::istream& getline(std::istream& is, MyString& str);
+    
+
+
+    int toInt() const;
+    MyVector<MyString> split(char delimiter) const;
 
 private:
     explicit MyString(size_t stringLength);
@@ -41,9 +50,11 @@ private:
     static void intToCStr(int value, char* buffer);
 };
 
-
+bool operator==(const MyString& lhs, const char* rhs);
+bool operator==(const char* lhs, const MyString& rhs);
 
 bool operator==(const MyString& lhs, const MyString& rhs);
+
 bool operator!=(const MyString& lhs, const MyString& rhs);
 bool operator<(const MyString& lhs, const MyString& rhs);
 bool operator<=(const MyString& lhs, const MyString& rhs);

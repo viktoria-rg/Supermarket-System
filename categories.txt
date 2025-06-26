@@ -1,0 +1,4 @@
+3
+Drinks|All types of beverages
+Food|Edible goods and groceries
+Tools|Hardware and utilities

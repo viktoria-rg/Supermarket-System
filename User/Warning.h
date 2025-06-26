@@ -12,10 +12,8 @@ struct Warning {
     MyString description;
     Criticality criticality;
 
-    Warning() : sender(), description(), criticality(Criticality::Low) {} // Default constructor
+    Warning() : sender(), description(), criticality(Criticality::Low) {} 
 
-
-    // TODO: check if this is the best way to store warnings or warning*
     Warning(const MyString& sender,
             const MyString& description,
             Criticality criticality)

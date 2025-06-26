@@ -17,4 +17,9 @@ public:
     const MyString& getName() const;
     const Category& getCategory() const;
     double getPrice() const;
+
+    virtual double getAvailable() const = 0;
+    virtual bool removeAmount(double quantity) = 0;
+    virtual void addAmount(double quantity) = 0;
+
 }; 

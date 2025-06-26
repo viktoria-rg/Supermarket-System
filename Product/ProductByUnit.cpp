@@ -18,15 +18,20 @@ int ProductByUnit::getQuantity() const {
     return quantity; 
 }
 
-void ProductByUnit::addQuantity(int amount) { 
-    quantity += amount; 
+void ProductByUnit::addAmount(double amount) { 
+    quantity += (int)amount; 
 }
 
-bool ProductByUnit::removeQuantity(int amount) {
-    if (amount > quantity) {
+bool ProductByUnit::removeAmount(double amount) {
+    if (amount - quantity > 0.0001) {
         return false;
     }
     
-    quantity -= amount;
+    quantity -= (int)amount;
     return true;
 } 
+
+double ProductByUnit::getAvailable() const { 
+    return quantity; 
+}
+

@@ -9,18 +9,6 @@ private:
     int capacity;
     int length;
 
-    void resize(int new_capacity) {
-        T* new_data = new T[new_capacity];
-
-        for (int i = 0; i < length; ++i) {
-            new_data[i] = data[i];
-        }
-
-        delete[] data;
-        data = new_data;
-
-        capacity = new_capacity;
-    }
 
     void free() {
         delete[] data;
@@ -42,6 +30,14 @@ private:
 public:
     MyVector() : data(nullptr), capacity(0), length(0) {}
 
+    MyVector(int capacity) : data(nullptr), capacity(capacity), length(0) {
+        if (capacity < 0){
+            throw std::invalid_argument("Capacity cannot be negative");
+        }
+
+        data = new T[capacity];
+    }
+
     MyVector(const MyVector<T>& other) : data(nullptr), capacity(0), length(0) {
         copy_from(other);
     }
@@ -57,6 +53,19 @@ public:
 
     ~MyVector() {
         free();
+    }
+
+        void resize(int new_capacity) {
+        T* new_data = new T[new_capacity];
+
+        for (int i = 0; i < length; ++i) {
+            new_data[i] = data[i];
+        }
+
+        delete[] data;
+        data = new_data;
+
+        capacity = new_capacity;
     }
 
     void push_back(const T& value) {
@@ -89,5 +98,13 @@ public:
 
     int get_capacity() const {
         return capacity;
+    }
+
+    void removeAt(int index) {
+        if (index < 0 || index >= length) return;
+        for (int i = index; i < length - 1; ++i) {
+            data[i] = data[i + 1];
+        }
+        --length;
     }
 };
