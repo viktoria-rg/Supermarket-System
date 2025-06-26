@@ -188,6 +188,19 @@ void CommandLine::handleCommand(const MyVector<MyString>& tokens) {
         system->loadUsers();
     }
 
+    else if (cmd == "save-users") {
+        system->saveUsers();
+    }
+    else if (cmd == "save-products") {
+        system->saveProducts();
+    }
+    else if (cmd == "save-categories") {
+        system->saveCategories();
+    }
+    else if (cmd == "load-categories") {
+        system->loadCategories();
+    }
+
     else {
         std::cout << "Unknown or malformed command: " << cmd << std::endl;
     }
